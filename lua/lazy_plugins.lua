@@ -1622,6 +1622,40 @@ require("lazy").setup({
 				desc = "Add file or selection to Agentic to Context"
 			},
 			{
+				"<leader>ap",
+				function()
+					local mode = vim.fn.mode()
+					local lines = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = mode })
+					local ft = vim.bo.filetype
+					vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+					local linewise = mode ~= "v"
+					if linewise then
+						table.insert(lines, 1, "```" .. ft)
+						table.insert(lines, "```")
+					else
+						lines[1] = "`" .. lines[1]
+						lines[#lines] = lines[#lines] .. "`"
+					end
+					require("agentic").open({ auto_add_to_context = false, focus_prompt = true })
+					vim.schedule(function()
+						local session = require("agentic.session_registry").visible_here()
+						local win = session and session.widget.win_nrs.input
+						if not (win and vim.api.nvim_win_is_valid(win)) then return end
+						vim.api.nvim_set_current_win(win)
+						if linewise and vim.api.nvim_get_current_line() == "" then
+							-- empty prompt line: replace it instead of leaving a blank line above the block
+							local row = vim.api.nvim_win_get_cursor(win)[1]
+							vim.api.nvim_buf_set_lines(0, row - 1, row, false, lines)
+							vim.api.nvim_win_set_cursor(win, { row + #lines - 1, 0 })
+						else
+							vim.api.nvim_put(lines, linewise and "l" or "c", true, true)
+						end
+					end)
+				end,
+				mode = { "x" },
+				desc = "Paste selection to Agentic prompt"
+			},
+			{
 				"<leader>aa",
 				function() require("agentic").add_file() end,
 				mode = { "n" },
