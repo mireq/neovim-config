@@ -1746,6 +1746,27 @@ require("lazy").setup({
 			local prepare_start = SessionManager.prepare_start
 			local complete_start = SessionManager.complete_start
 
+			-- agentic drops usage_update _meta; keep claude-agent-acp rate limit info (class-level, shared by all sessions)
+			local SessionState = require("agentic.acp.session_state")
+			local set_usage = SessionState.set_usage
+			-- 5h and weekly limits persisted for other tools; reloaded so a restart keeps the last known values
+			local rate_limits_file = vim.fn.expand("~/.claude/rate_limits.json")
+			local ok, saved = pcall(function() return vim.json.decode(table.concat(vim.fn.readfile(rate_limits_file), "\n")) end)
+			SessionState.rate_limits = ok and type(saved) == "table" and saved or {}
+			SessionState.set_usage = function(self, update)
+				local rl = update._meta and update._meta["_claude/rateLimit"]
+				if type(rl) == "table" then
+					local kind = rl.rateLimitType or "five_hour"
+					SessionState.rate_limits[kind] = rl
+					if kind == "five_hour" or kind == "seven_day" then
+						rl.resetsAtIso = rl.resetsAt and os.date("!%Y-%m-%dT%H:%M:%SZ", rl.resetsAt)
+						local data = { five_hour = SessionState.rate_limits.five_hour, seven_day = SessionState.rate_limits.seven_day }
+						vim.schedule(function() vim.fn.writefile({ vim.json.encode(data) }, rate_limits_file) end)
+					end
+				end
+				return set_usage(self, update)
+			end
+
 			SessionManager.prepare_start = function(self, spec, is_replaying)
 				if spec.kind == "load" then
 					local bufnr = self.widget.buf_nrs.chat
