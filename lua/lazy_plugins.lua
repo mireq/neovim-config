@@ -1795,6 +1795,13 @@ require("lazy").setup({
 		"MeanderingProgrammer/render-markdown.nvim",
 		dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-mini/mini.nvim' },
 		opts = {
+			heading = {
+				sign = true,
+				signs = { '󰲡 ', '󰲣 ', '󰲥 ', '󰲧 ', '󰲩 ', '󰲫 ' },
+				icons = { '' },
+				border = true,
+				border_virtual = true,
+			},
 			file_types = { "markdown", "md", "AgenticChat" },
 			overrides = {
 				filetype = {
