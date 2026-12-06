@@ -1586,6 +1586,15 @@ require("lazy").setup({
 								header = header .. " | " .. mode_name
 							end
 						end
+						-- account-wide 5h limit, captured from usage_update _meta in config()
+						local rl = (require("agentic.acp.session_state").rate_limits or {}).five_hour
+						if rl then
+							local u = rl.utilization
+							header = header .. " | 5h " .. (u and string.format("%.0f%%", u <= 1 and u * 100 or u) or rl.status)
+							if rl.resetsAt then
+								header = header .. " " .. os.date("%H:%M", rl.resetsAt)
+							end
+						end
 						return header
 					end,
 				},
