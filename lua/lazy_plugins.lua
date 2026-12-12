@@ -1806,10 +1806,10 @@ require("lazy").setup({
 		opts = {
 			heading = {
 				sign = true,
-				signs = { '󰲡 ', '󰲣 ', '󰲥 ', '󰲧 ', '󰲩 ', '󰲫 ' },
-				icons = { '' },
-				border = true,
-				border_virtual = true,
+			},
+			checkbox = {
+				checked = { icon = '✅ ' },
+				unchecked = { icon = '❌ ' },
 			},
 			file_types = { "markdown", "md", "AgenticChat" },
 			overrides = {
