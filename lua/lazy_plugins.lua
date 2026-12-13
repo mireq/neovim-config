@@ -1818,6 +1818,13 @@ require("lazy").setup({
 						anti_conceal = { enabled = false },
 						win_options = { concealcursor = { rendered = "nvic" } },
 						link = { enabled = false },
+						heading = {
+							border = true,
+							border_virtual = true,
+							position = 'inline',
+							signs = { '󰲡 ', '󰲣 ', '󰲥 ', '󰲧 ', '󰲩 ', '󰲫 ' },
+							icons = { '  ' },
+						},
 					},
 				},
 			},
